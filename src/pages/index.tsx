@@ -4,11 +4,13 @@ import BootScreen from "components/BootScreen/BootScreen";
 import BiosScreen from "components/BiosScreen/BiosScreen";
 import PocketPC from "components/PocketPC/PocketPC";
 import RotateScreen from "components/RotateScreen/RotateScreen";
+import TrayBalloon from "components/TrayBalloon/TrayBalloon";
 import StartBar from "components/StartBar/StartBar";
 import DesktopIcon from "components/DesktopIcon/DesktopIcon";
 import WinForm from "components/WinForm/WinForm";
 import MsgBox from "components/MsgBox/MsgBox";
 import CveError from "@/programs/CveError";
+import CareerUpdate from "@/programs/CareerUpdate";
 import Outlook from "@/programs/Outlook";
 import MyWork from "@/programs/MyWork";
 import Welcome from "@/programs/Welcome";
@@ -25,8 +27,9 @@ import pdf from "../../assets/pdf.png";
 import cmd from "../../assets/cmd.png";
 import linkedin from "../../assets/linkedin.png";
 import errorIcon from "../../assets/dialog/error.png";
+import infoIcon from "../../assets/dialog/info.png";
 import store from "@/redux/store";
-import { addTab, removeTab } from "@/redux/tabSlice";
+import { addTab, removeTab, setFocusedTab } from "@/redux/tabSlice";
 import { useSelector } from "react-redux";
 import { App, RootState, Tab } from "@/types";
 import { AppDirectory } from "@/appData";
@@ -36,6 +39,7 @@ type Stage = "BOOT" | "DESKTOP_FLASH" | "BIOS" | "POCKET" | "ROTATE" | "DESKTOP"
 const CVE_TITLE = "System Error - CVE Breach";
 // Le due finestre sopra il BIOS: sono WinForm veri come quelli del desktop (solo il pulsante di chiusura)
 const THREAT_TITLE = "System Error - Multiple Threats";
+const UPDATE_TITLE = "Windows Update";
 const ARCADE_TITLE = "Threat Resolver.exe";
 
 // Dimensioni stimate del pop-up CVE (WinForm in modalità prompt)
@@ -51,6 +55,14 @@ const cvePopupCss = `
     top: var(--y) !important;
     bottom: auto !important;
     width: min(450px, calc(100vw - 16px)) !important;
+    pointer-events: auto;
+  }
+  .update-popup { position: absolute; inset: 0; pointer-events: none; }
+  .update-popup > div {
+    width: min(450px, calc(100vw - 16px)) !important;
+    left: calc(50% - min(225px, 50vw - 8px)) !important;
+    top: max(8px, calc(50% - 230px)) !important;
+    bottom: auto !important;
     pointer-events: auto;
   }
   .bios-win { position: fixed; inset: 0; pointer-events: none; }
@@ -90,6 +102,9 @@ export default function Home() {
   // sul telefono il "desktop" è la versione Pocket PC; il desktop XP vero si apre dal suo pulsante in basso
   const [isMobileView, setIsMobileView] = useState(false);
   const [forceDesktop, setForceDesktop] = useState(false);
+  // fumetto giallo della tray: il nuovo lavoro in QuoIntelligence
+  const [balloon, setBalloon] = useState(false);
+  const balloonShown = useRef(false);
   // Posizione casuale (in px) di ogni pop-up
   const [positions, setPositions] = useState<Record<number, { x: number; y: number }>>({});
 
@@ -98,6 +113,8 @@ export default function Home() {
   const isCveTab = (tab: Tab) => tab.program === App.ERROR && tab.title === CVE_TITLE;
   const cveTabs = Tabs.filter(isCveTab);
   const prevCveIds = useRef<number[]>([]);
+  const isUpdateTab = (tab: Tab) => tab.program === App.INFO && tab.title === UPDATE_TITLE;
+  const updateTab = Tabs.find(isUpdateTab);
   const isBiosTab = (tab: Tab) => tab.program === App.ERROR && (tab.title === THREAT_TITLE || tab.title === ARCADE_TITLE);
   const threatTab = Tabs.find((tab) => tab.program === App.ERROR && tab.title === THREAT_TITLE);
   const arcadeTab = Tabs.find((tab) => tab.program === App.ERROR && tab.title === ARCADE_TITLE);
@@ -111,6 +128,16 @@ export default function Home() {
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
+
+  // Pochi secondi dopo l'arrivo sul desktop compare il fumetto (una volta per visita)
+  useEffect(() => {
+    if (stage !== "DESKTOP" || balloonShown.current) return;
+    const timer = setTimeout(() => {
+      balloonShown.current = true;
+      setBalloon(true);
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [stage]);
 
   // Transizione dal Desktop al BIOS dopo 1 secondo di flash
   useEffect(() => {
@@ -414,7 +441,7 @@ export default function Home() {
 
             {/* Finestre normali del sito */}
             {Tabs.map((tab) => {
-              if (tab.isMinimized || isCveTab(tab) || isBiosTab(tab)) return <React.Fragment key={tab.id}></React.Fragment>;
+              if (tab.isMinimized || isCveTab(tab) || isBiosTab(tab) || isUpdateTab(tab)) return <React.Fragment key={tab.id}></React.Fragment>;
               return (
                 <WinForm
                   key={tab.id}
@@ -455,6 +482,23 @@ export default function Home() {
               );
             })}
 
+            {/* Windows Update della carriera, aperta dal fumetto della tray */}
+            {updateTab && !updateTab.isMinimized && (
+              <div className="update-popup" style={{ zIndex: updateTab.zIndex }}>
+                <WinForm
+                  id={updateTab.id}
+                  title={updateTab.title}
+                  message=""
+                  icon={updateTab.Icon}
+                  zIndex={updateTab.zIndex}
+                  programType={updateTab.program}
+                  prompt={true}
+                >
+                  <CareerUpdate onClose={() => store.dispatch(removeTab({ id: updateTab.id }))} />
+                </WinForm>
+              </div>
+            )}
+
             {/* Finestre CVE, ognuna in una posizione casuale */}
             <style>{cvePopupCss}</style>
             {cveTabs.map((tab) => {
@@ -483,6 +527,25 @@ export default function Home() {
           </div>
 
           <StartBar disabled={isMobileView && forceDesktop} />
+          {balloon && (
+            <TrayBalloon
+              title="Career update installed"
+              onOpen={() => {
+                setBalloon(false);
+                const existing = store.getState().tab.tray.find(isUpdateTab);
+                if (existing) store.dispatch(setFocusedTab({ id: existing.id }));
+                else
+                  store.dispatch(
+                    addTab({ id: Date.now(), title: UPDATE_TITLE, message: "", Icon: infoIcon, isMinimized: false, zIndex: 0, program: App.INFO, prompt: true, backBtnActive: false })
+                  );
+              }}
+              onClose={() => setBalloon(false)}
+            >
+              Vincenzo Reina is now Senior Product Marketing Manager at QuoIntelligence.
+              <br />
+              To find out what changed, click here.
+            </TrayBalloon>
+          )}
         </main>
       )}
     </>
