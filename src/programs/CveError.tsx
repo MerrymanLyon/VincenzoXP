@@ -31,14 +31,14 @@ export default function CveError({ onClose, onResolve }: CveErrorProps) {
 
       <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "16px" }}>
         <button
-          className="xp-button"
+          className="xp-button err-btn"
           onClick={onClose}
           style={{ padding: "4px 10px" }}
         >
           Cancel
         </button>
         <button
-          className="xp-button"
+          className="xp-button err-btn"
           onClick={onResolve}
           style={{ fontWeight: "bold", padding: "4px 12px" }}
         >

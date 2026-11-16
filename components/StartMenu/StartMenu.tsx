@@ -124,7 +124,7 @@ const StartMenu = ({ menuControl }: StartMenuProps) => {
               type={2}
             />
             <StartMenuItem
-              title="My Work"
+              title="Previous experiences"
               onClick={() => handleRunApp(2)}
               icon={cmd}
               type={2}

@@ -317,7 +317,7 @@ export default function Home() {
             <DesktopIcon appID={3} doubleClick={() => {}} title="My Resume" img={pdf} />
             <DesktopIcon appID={4} doubleClick={() => {}} title="My LinkedIn" img={linkedin} />
             <DesktopIcon appID={5} doubleClick={() => {}} title="My Computer" img={mycomputer} />
-            <DesktopIcon appID={6} doubleClick={() => {}} title="My Work" img={cmd} />
+            <DesktopIcon appID={6} doubleClick={() => {}} title="Previous experiences" img={cmd} />
           </div>
           <StartBar disabled={true} />
         </main>
@@ -353,11 +353,11 @@ export default function Home() {
                 </div>
               </div>
               <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "16px", flexWrap: "wrap" }}>
-                <button className="xp-button" onClick={handleDismissBios} style={{ padding: "4px 10px" }}>
+                <button className="xp-button err-btn" onClick={handleDismissBios} style={{ padding: "4px 10px" }}>
                   Back to desktop
                 </button>
                 <button
-                  className="xp-button"
+                  className="xp-button err-btn"
                   onClick={() => openArcade("/arcade/index.html")}
                   style={{ fontWeight: "bold", padding: "4px 12px" }}
                 >
@@ -410,7 +410,7 @@ export default function Home() {
             <DesktopIcon appID={3} doubleClick={handleOpenResume} title="My Resume" img={pdf} />
             <DesktopIcon appID={4} doubleClick={handleOpenLinkedin} title="My LinkedIn" img={linkedin} />
             <DesktopIcon appID={5} doubleClick={() => handleRunApp(11)} title="My Computer" img={mycomputer} />
-            <DesktopIcon appID={6} doubleClick={() => handleRunApp(2)} title="My Work" img={cmd} />
+            <DesktopIcon appID={6} doubleClick={() => handleRunApp(2)} title="Previous experiences" img={cmd} />
 
             {/* Finestre normali del sito */}
             {Tabs.map((tab) => {

@@ -66,8 +66,8 @@ const PocketPC: React.FC<PocketPCProps> = ({ onSwitchToDesktop }) => {
         </div>
         <div className={styles.topBarRight}>
           <div className={styles.topStatus}>
-            <span className={styles.greenDot}></span>
-            <span>Open to opportunities</span>
+            <span className={styles.redDot}></span>
+            <span>Currently employed</span>
           </div>
           <span>|</span>
           <span>{time || "12:00"}</span>
@@ -93,12 +93,12 @@ const PocketPC: React.FC<PocketPCProps> = ({ onSwitchToDesktop }) => {
           >
             <Image
               src={cmdIcon.src}
-              alt="Experiences"
+              alt="Previous experiences"
               width={48}
               height={48}
               className={styles.iconImage}
             />
-            <span className={styles.iconLabel}>Experiences</span>
+            <span className={styles.iconLabel}>Previous experiences</span>
           </div>
 
           {/* ICONA 2: EDUCATION */}
@@ -209,7 +209,7 @@ const PocketPC: React.FC<PocketPCProps> = ({ onSwitchToDesktop }) => {
       {activeModal === "experiences" && (
         <div className={styles.modal}>
           <div className={styles.modalHeader}>
-            <span className={styles.modalTitle}>Work Experiences</span>
+            <span className={styles.modalTitle}>Previous Experiences</span>
             <button
               className={styles.closeBtn}
               onClick={() => setActiveModal(null)}

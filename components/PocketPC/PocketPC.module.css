@@ -74,6 +74,15 @@
   animation: pulse 1.8s infinite;
 }
 
+.redDot {
+  width: 7px;
+  height: 7px;
+  background-color: #ff4757;
+  border-radius: 50%;
+  box-shadow: 0 0 4px #ff4757;
+  display: inline-block;
+}
+
 @keyframes pulse {
   0% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.3; transform: scale(0.85); }

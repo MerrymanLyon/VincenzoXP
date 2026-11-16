@@ -137,7 +137,7 @@ const Welcome = ({ id }: props) => {
               <div className={styles.rightpanel_inner}>
                 <WelcomeIcon
                   img={cmd}
-                  text={"My Work"}
+                  text={"Previous experiences"}
                   tooltip="GTM Case Studies & Projects"
                   onClick={() => handleRunApp(2)}
                 />

@@ -187,7 +187,7 @@ export const AppDirectory: Map<number, Tab> = new Map([
     2,
     {
       id: 0,
-      title: "My Work",
+      title: "Previous experiences",
       message: "",
       Icon: cmd,
       isMinimized: false,

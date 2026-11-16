@@ -114,3 +114,8 @@ a {
 button {
   color: #222;
 }
+/* i pulsanti delle finestre di errore (BIOS e desktop): testo scuro anche con il tema scuro di macOS/Android */
+button.err-btn {
+  color: #000 !important;
+  -webkit-text-fill-color: #000;
+}

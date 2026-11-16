@@ -870,11 +870,12 @@ canvas:focus { outline: none; }
     noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     // the Panda's little engine: two detuned saws and a sub, through a low-pass that opens with the revs
-    const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 500; lp.Q.value = 3;
+    const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 220; lp.Q.value = 0.8;
     const eg = AC.createGain(); eg.gain.value = 0; lp.connect(eg).connect(master);
     const o1 = AC.createOscillator(), o2 = AC.createOscillator(), o3 = AC.createOscillator();
-    o1.type = "sawtooth"; o2.type = "sawtooth"; o3.type = "square"; o2.detune.value = 14;
-    const sub = AC.createGain(); sub.gain.value = 0.5; o3.connect(sub).connect(lp); o1.connect(lp); o2.connect(lp);
+    o1.type = "sawtooth"; o2.type = "sawtooth"; o3.type = "sine"; o2.detune.value = 7;
+    // a low, rounded rumble: the sine sub carries the body, the saws only a little grit
+    const sub = AC.createGain(); sub.gain.value = 0.9; o3.connect(sub).connect(lp); o1.connect(lp); o2.connect(lp);
     [o1, o2, o3].forEach((o) => o.start());
     // tyres: a narrow band of noise, only heard while sliding
     const tn = AC.createBufferSource(); tn.buffer = noiseBuf; tn.loop = true;
@@ -916,10 +917,11 @@ canvas:focus { outline: none; }
   const audioFrame = (speed, drifting) => {
     if (!eng) return;
     const live = state === "play" && !dying;
-    const rev = clamp(speed / VMAX, 0, 1.5), f = 48 + rev * 95 + (player && player.boost > 0 ? 30 : 0) + (keys.up ? 8 : 0);
-    glide(eng.o1.frequency, f); glide(eng.o2.frequency, f); glide(eng.o3.frequency, f / 2);
-    glide(eng.lp.frequency, 380 + rev * 1500 + (keys.up ? 300 : 0));
-    glide(eng.eg.gain, live ? 0.07 + rev * 0.05 : 0, 0.1);
+    // revs stay in a car-like low range (about 30-85 Hz) and the filter barely opens: no more whine at top speed
+    const rev = clamp(speed / VMAX, 0, 1.3), f = 30 + rev * 40 + (player && player.boost > 0 ? 10 : 0) + (keys.up ? 4 : 0);
+    glide(eng.o1.frequency, f); glide(eng.o2.frequency, f); glide(eng.o3.frequency, f);
+    glide(eng.lp.frequency, 200 + rev * 380 + (keys.up ? 60 : 0), 0.12);
+    glide(eng.eg.gain, live ? 0.028 + rev * 0.018 : 0, 0.15);
     glide(eng.tg.gain, live && drifting ? 0.05 : 0, 0.04);
     let near = 9999; if (live) cops.forEach((c) => { if (!c.tank && c.wreck <= 0) near = Math.min(near, Math.hypot(c.x - player.x, c.y - player.y)); });
     glide(eng.sg.gain, near < 260 ? 0.035 * (1 - near / 260) : 0, 0.15);
