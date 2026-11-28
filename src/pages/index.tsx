@@ -85,7 +85,8 @@ const cvePopupCss = `
   }
   .bios-arcade > div > div:last-child { flex: 1; height: auto; min-height: 0; }
   .bios-arcade iframe { border: 0; width: 100%; height: 100%; flex: 1; display: block; background: #000; }
-  @media (max-width: 699px) {
+  /* phones in either orientation: the game window takes the whole screen */
+  @media (max-width: 699px), (max-height: 500px) {
     .bios-arcade > div {
       width: 100vw !important;
       height: 100dvh !important;

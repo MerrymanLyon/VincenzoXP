@@ -34,15 +34,19 @@ interface StartMenuProps {
 }
 
 const StartMenu = ({ menuControl }: StartMenuProps) => {
+  // like on XP, the menu closes after opening a link (it used to stay open)
   const handleOpenGitHub = () => {
-    window.open("https://github.com/firwer", "_blank", "noreferrer");
+    menuControl(false);
+    window.open("https://github.com/MerrymanLyon", "_blank", "noreferrer");
   };
 
   const handleOpenResume = () => {
+    menuControl(false);
     window.open("./Resume.pdf", "_blank");
   };
 
   const handleOpenLinkedin = () => {
+    menuControl(false);
     window.open(
       "https://www.linkedin.com/in/vincenzo-reina/",
       "_blank",
